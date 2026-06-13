@@ -1,0 +1,34 @@
+# Entornos y configuración local
+.env
+.venv/
+venv/
+env/
+
+# Bytecode / cache de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Distribución / build
+build/
+dist/
+*.egg-info/
+
+# Vector store / datos locales generados en runtime
+*.sqlite3
+*.db
+chroma_db/
+memory_store/
+.agentos/
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

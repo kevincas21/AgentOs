@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentOS</title>
+<style>
+  :root {
+    --bg: #0b0e14; --panel: #11151f; --line: #1d2433;
+    --text: #c9d4e3; --dim: #5d6b82; --accent: #4fd1a5;
+    --warn: #e5b454; --crit: #e0635c; --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px; padding: 24px; }
+  h1 { font-size: 15px; letter-spacing: 3px; color: var(--accent); margin-bottom: 2px; }
+  .sub { color: var(--dim); margin-bottom: 20px; font-size: 11px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .panel h2 { font-size: 11px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .ok { color: var(--accent); } .warn { color: var(--warn); } .crit { color: var(--crit); } .dim { color: var(--dim); }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; }
+  .dot.running { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .dot.crashed, .dot.stopped { background: var(--crit); }
+  .gauge { height: 5px; background: var(--line); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+  .gauge i { display: block; height: 100%; background: var(--accent); transition: width .6s; }
+  .gauge i.warn { background: var(--warn); } .gauge i.crit { background: var(--crit); }
+  .incident { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .incident .when { color: var(--dim); font-size: 10px; }
+  #conn { position: fixed; top: 18px; right: 24px; font-size: 11px; }
+  pre { white-space: pre-wrap; color: var(--dim); font-size: 11px; }
+</style>
+</head>
+<body>
+<h1>AGENT-OS</h1>
+<div class="sub">agents running the system · live</div>
+<div id="conn" class="crit">● connecting…</div>
+
+<div class="grid">
+  <div class="panel"><h2>Services</h2><div id="services" class="dim">waiting for data…</div></div>
+  <div class="panel"><h2>Resources</h2><div id="resources" class="dim">–</div></div>
+  <div class="panel"><h2>Watchdog · incidents</h2><div id="incidents" class="dim">none 🎉</div></div>
+  <div class="panel"><h2>Scheduler</h2><div id="scheduler" class="dim">–</div></div>
+  <div class="panel"><h2>LLM usage</h2><div id="llm" class="dim">–</div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function gauge(pct, warnAt, critAt) {
+  const cls = pct >= critAt ? 'crit' : pct >= warnAt ? 'warn' : '';
+  return `<div class="gauge"><i class="${cls}" style="width:${Math.min(pct,100)}%"></i></div>`;
+}
+
+function render(d) {
+  // Services
+  $('services').innerHTML = (d.services || []).map(s => {
+    const q = (d.quarantined || []).includes(s.name);
+    return `<div class="row"><span><i class="dot ${esc(s.status)}"></i>${esc(s.name)}${q ? ' <span class="crit">[Q]</span>' : ''}</span>
+            <span class="${s.status === 'running' ? 'ok' : 'crit'}">${esc(s.status)}</span></div>`;
+  }).join('') || '<span class="dim">no services</span>';
+
+  // Resources
+  const r = d.resources || {}, c = r.current || {};
+  if (c.rss_mb !== undefined) {
+    const trend = r.rss_trend_mb_per_min || 0;
+    $('resources').innerHTML =
+      `<div class="row"><span>AgentOS RSS</span><span>${c.rss_mb} MB <span class="${trend > 2 ? 'crit' : 'dim'}">(${trend >= 0 ? '+' : ''}${trend} MB/min)</span></span></div>` +
+      `<div class="row"><span>CPU</span><span>${c.sys_cpu}%</span></div>` + gauge(c.sys_cpu, 70, 90) +
+      `<div class="row"><span>RAM</span><span>${c.sys_ram}%</span></div>` + gauge(c.sys_ram, 80, 92) +
+      `<div class="row"><span>Disk</span><span>${c.sys_disk}%</span></div>` + gauge(c.sys_disk, 85, 95);
+  }
+
+  // Incidents
+  const inc = (d.incidents || []).slice().reverse();
+  $('incidents').innerHTML = inc.length ? inc.map(i =>
+    `<div class="incident"><span class="${i.action === 'quarantined' ? 'crit' : 'warn'}">${esc(i.agent)}</span>
+     — ${esc(i.reason)} <span class="dim">→ ${esc(i.action || '')}</span><br>
+     <span class="when">${esc(i.ts || '')}</span></div>`).join('')
+    : '<span class="ok">none 🎉</span>';
+
+  // Scheduler
+  const sch = d.scheduler || {};
+  $('scheduler').innerHTML = (sch.jobs || []).map(j =>
+    `<div class="row"><span>${esc(j.agent)}</span><span class="dim">every ${j.every_seconds}s</span></div>`).join('')
+    + `<div class="row"><span class="dim">runs ok / failed</span><span><span class="ok">${sch.runs_ok ?? 0}</span> / <span class="crit">${sch.runs_failed ?? 0}</span></span></div>`;
+
+  // LLM
+  $('llm').innerHTML = `<pre>${esc(JSON.stringify(d.llm || {}, null, 1))}</pre>`;
+}
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $('conn').textContent = '● live'; $('conn').className = 'ok'; };
+  ws.onmessage = e => render(JSON.parse(e.data));
+  ws.onclose = () => { $('conn').textContent = '● reconnecting…'; $('conn').className = 'crit'; setTimeout(connect, 2000); };
+}
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+name: watchdog
+description: Monitors all services, diagnoses failures with AI, self-heals the system
+model_tier: low
+permissions:
+  binaries: []            # the watchdog never runs shell commands
+  network_installs: false
+  filesystem: none
+topics:
+  - "topic:agent_*"
+examples:
+  - "cómo está la salud del sistema"
+  - "por qué se cayó el agente de backups"
+  - "cuánta memoria está usando el sistema"

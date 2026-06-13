@@ -1,0 +1,13 @@
+name: pc_performance
+description: Monitors and optimizes CPU/RAM for the current workload
+model_tier: low
+permissions:
+  binaries: [ps, top, free, df, uname]
+  network_installs: false
+  filesystem: none
+schedule:
+  - every: 30m
+    message: "run a system performance check and report anomalies"
+examples:
+  - "mi pc está lenta, optimízala"
+  - "qué procesos están consumiendo más CPU"

@@ -1,0 +1,9 @@
+name: orchestrator
+description: Front door of the system - routes any request to the right agent
+model_tier: low
+permissions:
+  binaries: []
+  network_installs: false
+  filesystem: none
+topics:
+  - "topic:agent_created"

@@ -1,0 +1,13 @@
+name: dev_agent
+description: Creates, tests and installs new agents from plain-English requests
+model_tier: high
+permissions:
+  binaries: [python, python3, pip, pip3, git, pytest, ruff]
+  network_installs: true
+  filesystem: workspace
+topics:
+  - "topic:agent_request"
+examples:
+  - "crea un agente que haga backups de mi carpeta de proyectos"
+  - "modifica el agente de backups para que también comprima"
+  - "qué agentes has creado hasta ahora"
