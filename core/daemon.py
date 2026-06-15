@@ -23,7 +23,6 @@ import os
 import signal
 import sys
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -381,7 +380,7 @@ def _daemon_start_subprocess(config: dict) -> bool:
     """Windows fallback — start daemon as subprocess."""
     import subprocess
     script = Path(__file__).parent.parent / "cli" / "daemon_runner.py"
-    proc = subprocess.Popen(
+    subprocess.Popen(
         [sys.executable, str(script)],
         creationflags=getattr(subprocess, "DETACHED_PROCESS", 0),
         start_new_session=True,

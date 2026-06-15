@@ -1,5 +1,4 @@
 """Security tests for tools/terminal.py — the most attacked surface in AgentOS."""
-import os
 import pytest
 
 from tools.terminal import TerminalTool, SecurityPolicy

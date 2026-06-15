@@ -9,7 +9,6 @@ Base class for all agents. Now includes:
 from abc import ABC, abstractmethod
 from typing import Any, Optional
 from datetime import datetime, timezone
-import asyncio
 import logging
 
 logger = logging.getLogger(__name__)

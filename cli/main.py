@@ -121,7 +121,7 @@ def run_setup_wizard() -> dict:
         "version": "0.3.0"
     }, indent=2))
 
-    print(co(f"\n  ✓ Configurado. Iniciando...\n", GR+BOLD))
+    print(co("\n  ✓ Configurado. Iniciando...\n", GR+BOLD))
     return {"activated": activated, "use_daemon": use_daemon}
 
 
@@ -214,11 +214,11 @@ async def daemon_shell(client: DaemonClient, default_agent: str):
 
         if cmd.startswith("start ") and len(tok) > 1:
             ok = await client.start_agent(tok[1])
-            print(co(f"  ✓ {tok[1]} iniciado", GR) if ok else co(f"  ✗ Error", RE)); continue
+            print(co(f"  ✓ {tok[1]} iniciado", GR) if ok else co("  ✗ Error", RE)); continue
 
         if cmd.startswith("stop ") and len(tok) > 1:
             ok = await client.stop_agent(tok[1])
-            print(co(f"  ✓ {tok[1]} detenido", GR) if ok else co(f"  ✗ Error", RE)); continue
+            print(co(f"  ✓ {tok[1]} detenido", GR) if ok else co("  ✗ Error", RE)); continue
 
         if cmd.startswith("create agent ") and len(user_input) > 13:
             desc = user_input[13:]
@@ -316,13 +316,13 @@ async def local_shell(manager: ServiceManager, default_agent: str):
         if cmd.startswith("start ") and len(tok) > 1:
             print(f"  {dim(f'Iniciando {tok[1]}...')}", end="\r")
             ok = await manager.start_agent(tok[1])
-            print(co(f"  ✓ {tok[1]} iniciado         ", GR) if ok else co(f"  ✗ Falló",RE))
+            print(co(f"  ✓ {tok[1]} iniciado         ", GR) if ok else co("  ✗ Falló",RE))
             if ok and not running: current = tok[1]
             continue
 
         if cmd.startswith("stop ") and len(tok) > 1:
             ok = await manager.stop_agent(tok[1])
-            print(co(f"  ✓ {tok[1]} detenido",GR) if ok else co(f"  ✗ Error",RE))
+            print(co(f"  ✓ {tok[1]} detenido",GR) if ok else co("  ✗ Error",RE))
             if tok[1] == current:
                 rem = [a for a in running if a != tok[1]]
                 current = rem[0] if rem else "dev_agent"
@@ -607,5 +607,10 @@ async def main():
         print(co("  ✓ AgentOS apagado.", GR))
 
 
-if __name__ == "__main__":
+def run() -> None:
+    """Synchronous entry point for the `agentos` console script."""
     asyncio.run(main())
+
+
+if __name__ == "__main__":
+    run()

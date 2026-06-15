@@ -2,8 +2,7 @@
 import asyncio
 import pytest
 
-from conftest import EchoAgent, CrashyAgent, FakeRouter
-from core.message_bus import MessageBus
+from conftest import EchoAgent, CrashyAgent
 from core.service_manager import ServiceManager
 
 

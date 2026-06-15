@@ -19,7 +19,7 @@ Mejoras sobre v4 (menos errores, más eficiencia):
      instalado) y reporta el resultado real
 """
 
-import os, sys, json, re, ast, asyncio, logging, importlib, inspect, difflib, time
+import sys, json, re, ast, asyncio, logging, importlib, inspect, difflib, time
 from typing import Optional
 from pathlib import Path
 from datetime import datetime, timezone
@@ -509,7 +509,7 @@ class SurgicalPatcher:
         diff = list(difflib.unified_diff(
             original.splitlines(keepends=True),
             new.splitlines(keepends=True),
-            fromfile=f"original",
+            fromfile="original",
             tofile=f"patched ({label})",
             n=2,
         ))
@@ -942,7 +942,7 @@ class DevAgent(AgentBase):
         # REALES vía tools durante el probe.
         try:
             class _MockResult:
-                response = f"mock response"
+                response = "mock response"
                 success = True
                 error = None
 

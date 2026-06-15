@@ -1,29 +1,19 @@
-# AgentOS v0.3 Requirements
+# AgentOS — runtime dependencies
+# Install:  pip install -r requirements.txt
+# (Dev/test tooling lives in pyproject.toml → optional-dependencies.dev)
 
-# Async HTTP (LLM + Embedding API calls)
+# Async HTTP — LLM + embedding API calls (Anthropic/OpenAI/Ollama via REST)
 aiohttp>=3.9.0
 
-# Vector memory (ChromaDB)
+# Vector memory
 chromadb>=1.0.0
 
-# OpenAI SDK (for embeddings — text-embedding-3-small)
-openai>=1.0.0
-
-# Environment
-python-dotenv>=1.0.0
-
-# Django (future web dashboard)
-django>=5.0.0
-djangorestframework>=3.15.0
-
-# Dev
-pytest>=8.0.0
-pytest-asyncio>=0.23.0
-black>=24.0.0
+# Manifest parsing (agents/*/manifest.yaml)
 pyyaml>=6.0
+
+# System metrics (pc_performance / watchdog agents)
 psutil>=5.9
+
+# Web dashboard
 fastapi>=0.110
 uvicorn>=0.29
-pytest>=8.0
-pytest-asyncio>=0.23
-ruff>=0.4
